@@ -2,13 +2,14 @@
 
 Навіщо: видно, який API викликає сторінка і яка модель MongoDB стоїть за відповіддю.
 
-Діаграма з’єднує сторінки `app/[lang]/` з маршрутами `app/api/`, сервісами `app/services/` і моделями `app/infrastructure/`. Маршрути, яким потрібен сервіс, беруть його через `app/di/container.ts`. `collaboration/route.ts` лише приймає форму, а `blob-url/route.ts` віддає файл із `public/` і до репозиторію не звертається.
+Діаграма з’єднує сторінки `app/[lang]/` з маршрутами `app/api/`, сервісами `app/services/`, репозиторіями і моделями `app/infrastructure/`. Сторінки і маршрути, яким потрібен сервіс, беруть його через `app/di/container.ts`. `collaboration/route.ts` лише приймає форму, а `blob-url/route.ts` віддає файл із `public/` і до репозиторію не звертається.
 
 ```mermaid
 flowchart TD
   artistry["app/[lang]/artistry/page.tsx"]
   research["app/[lang]/research/page.tsx"]
   archive["app/[lang]/archive/page.tsx"]
+  archiveCase["app/[lang]/archive/[fund]/[case]/page.tsx"]
   contacts["app/[lang]/contacts/page.tsx"]
   cooperation["app/[lang]/cooperation/page.tsx"]
   layout["app/[lang]/layout.tsx"]
@@ -23,23 +24,27 @@ flowchart TD
   collabRoute["app/api/collaboration/route.ts"]
   blobRoute["app/api/blob-url/route.ts"]
 
+  container["app/di/container.ts"]
+
   artistrySvc["app/services/artistry/artistryService.ts"]
   sciSvc["app/services/scientific-works/scientificWorks.ts"]
   fundsSvc["app/services/funds/fundsService.ts"]
+  footerSvc["app/services/footer/footerService.ts"]
+  pagesSvc["app/services/pages-data/pagesDataService.ts"]
 
   compRepo["app/infrastructure/repositories/artistry/compositions.repository.ts"]
   sciRepo["app/infrastructure/repositories/scientific-works/scientificWorks.repository.ts"]
   fundsRepo["app/infrastructure/repositories/funds/funds.repository.ts"]
+  navRepo["app/infrastructure/repositories/navigation/navigation.repository.ts"]
+  foundationRepo["app/infrastructure/repositories/foundation-info/foundationInfo.repository.ts"]
+  pagesRepo["app/infrastructure/repositories/pages-data/pagesData.repository.ts"]
 
-  genre["app/infrastructure/models/artistry/artistryGenreData.ts"]
-  category["app/infrastructure/models/artistry/artistryCategoriesData.ts"]
-  compositions["app/infrastructure/models/artistry/artistryTableData.ts"]
-  opus["app/infrastructure/models/artistry/artistryOpusData.ts"]
-  sciWorks["app/infrastructure/models/scientific-works/scientificWorksTableData.ts"]
-  sciAuthor["app/infrastructure/models/scientific-works/scientificWorksAuthor.ts"]
-  fundModel["app/infrastructure/models/archive/Fund.ts"]
-  caseModel["app/infrastructure/models/archive/Case.ts"]
-  docModel["app/infrastructure/models/archive/Document.ts"]
+  compModels["app/infrastructure/models/artistry/<br/>artistryGenreData.ts<br/>artistryCategoriesData.ts<br/>artistryTableData.ts<br/>artistryOpusData.ts"]
+  sciModels["app/infrastructure/models/scientific-works/<br/>scientificWorksTableData.ts<br/>scientificWorksAuthor.ts"]
+  fundModels["app/infrastructure/models/archive/<br/>Fund.ts<br/>Case.ts<br/>Document.ts"]
+  navModels["app/infrastructure/models/navigation/<br/>navigation.ts"]
+  foundationModels["app/infrastructure/models/foundation-info/<br/>foundationInfoContact.ts<br/>foundationInfoBranding.ts<br/>foundationInfoPublic.ts"]
+  pagesModels["app/infrastructure/models/pages/<br/>pages.ts"]
 
   artistry --> compFilters
   artistry --> compData
@@ -49,29 +54,38 @@ flowchart TD
   research --> sciData
   research --> sciTitles
   archive --> fundsRoute
+  archiveCase --> container
   contacts --> collabRoute
+  contacts --> container
   cooperation --> collabRoute
+  cooperation --> container
   layout --> blobRoute
 
-  compFilters --> artistrySvc
-  compData --> artistrySvc
-  compTitles --> artistrySvc
-  sciFilters --> sciSvc
-  sciData --> sciSvc
-  sciTitles --> sciSvc
-  fundsRoute --> fundsSvc
+  compFilters --> container
+  compData --> container
+  compTitles --> container
+  sciFilters --> container
+  sciData --> container
+  sciTitles --> container
+  fundsRoute --> container
+
+  container --> artistrySvc
+  container --> sciSvc
+  container --> fundsSvc
+  container --> footerSvc
+  container --> pagesSvc
 
   artistrySvc --> compRepo
   sciSvc --> sciRepo
   fundsSvc --> fundsRepo
+  footerSvc --> navRepo
+  footerSvc --> foundationRepo
+  pagesSvc --> pagesRepo
 
-  compRepo --> genre
-  compRepo --> category
-  compRepo --> compositions
-  compRepo --> opus
-  sciRepo --> sciWorks
-  sciRepo --> sciAuthor
-  fundsRepo --> fundModel
-  fundsRepo --> caseModel
-  fundsRepo --> docModel
+  compRepo --> compModels
+  sciRepo --> sciModels
+  fundsRepo --> fundModels
+  navRepo --> navModels
+  foundationRepo --> foundationModels
+  pagesRepo --> pagesModels
 ```
